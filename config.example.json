@@ -1,0 +1,31 @@
+{
+  "port": "COM5",
+  "robot_id": "rover-01",
+  "data_dir": "data",
+  "max_records": 50000,
+  "mqtt_local": {
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 1883,
+    "topic_prefix": "terraexplorer"
+  },
+  "aws": {
+    "enabled": false,
+    "endpoint": "",
+    "region": "eu-north-1",
+    "ca_file": "",
+    "cert_file": "",
+    "key_file": "",
+    "topic_prefix": "terraexplorer",
+    "scan_interval_s": 60,
+    "heartbeat_interval_s": 60,
+    "daily_attempt_limit": 300,
+    "table": "TerraExplorerEvents",
+    "profile": ""
+  },
+  "alerts": {
+    "temperature_c": 40,
+    "humidity_pct": 85,
+    "obstacle_cm": 20
+  }
+}

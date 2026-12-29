@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TerraExplorer · Supervision et relecture</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="session-model.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div><span class="brand-mark" aria-hidden="true">T</span><strong>TerraExplorer</strong><span class="header-label">Observatoire du rover</span></div><span id="connection" class="pill">En attente</span></header>
+<main>
+<section class="overview" aria-labelledby="overview-title">
+  <div class="topline"><div><h1 id="overview-title">Supervision <span id="robot-id"></span></h1><p id="freshness">En attente de données</p><p id="read-freshness" class="small-text"></p></div><span id="source-label" class="pill">Lecture seule</span></div>
+  <p id="demo-banner" hidden class="warning" role="status"><strong>SIMULATION — données fictives.</strong> Les données marquées simulation ne sont pas des mesures du robot ; le mode démo ne contacte pas AWS.</p>
+  <p id="network-warning" hidden class="warning" role="status"></p>
+  <div class="metrics">
+    <article class="panel"><span>Température</span><strong id="temp">—</strong><small id="temp-note">Aucune mesure</small></article>
+    <article class="panel"><span>Humidité</span><strong id="hum">—</strong><small id="hum-note">Aucune mesure</small></article>
+    <article class="panel"><span>Distance frontale</span><strong id="front">—</strong><small id="front-note">Zone ±15°</small></article>
+    <article class="panel"><span>Bluetooth déclaré</span><strong id="link">—</strong><small id="link-note">État enregistré par le PC</small></article>
+  </div>
+  <p class="subtle" id="scan-freshness">Pas de balayage reçu. Le scanner mesure à l'arrêt ; l'absence de scan pendant le déplacement n'est pas une panne.</p>
+</section>
+<section class="panel replay-section" aria-labelledby="replay-title">
+  <div class="panel-title section-title"><div><h2 id="replay-title">Relecture chronologique</h2><p id="window-info">En attente de l'historique disponible.</p></div><button id="refresh-snapshot" class="secondary">Actualiser la relecture</button></div>
+  <div class="control-row">
+    <label class="growing">Session à relire<select id="replay-session" aria-label="Session à relire" disabled><option>Aucune session</option></select></label>
+    <span id="replay-provenance" class="pill">—</span>
+    <button id="previous" class="secondary" disabled aria-label="Événement précédent">←</button><button id="play" disabled>Lire</button><button id="next" class="secondary" disabled aria-label="Événement suivant">→</button>
+  </div>
+  <div class="timeline">
+    <div class="timeline-label"><span id="timeline-start">—</span><strong id="timeline-position">0 / 0</strong><span id="timeline-end">—</span></div>
+    <label for="scrub" class="sr-only">Événement de la session</label><input id="scrub" type="range" min="0" max="0" value="0" step="1" disabled>
+    <div class="timeline-label"><span id="elapsed">Temps écoulé : —</span><span>Lecture : 1 événement/s (pas en temps réel)</span></div>
+  </div>
+  <div class="replay-grid">
+    <article class="map-panel">
+      <div class="panel-title"><h3>Carte des mesures reçues</h3><span id="replay-map-count">—</span></div>
+      <canvas id="replay-map" width="660" height="400" aria-label="Positions estimées et points d'écho jusqu'à l'événement sélectionné"></canvas>
+      <div class="legend"><span><i class="dot pose"></i> Pose échantillonnée</span><span><i class="dot echo"></i> Écho valide</span><span><i class="dot current"></i> Dernière pose disponible</span></div>
+      <p class="caption">Pas de trajet interpolé, ni de zone déclarée libre entre les mesures.</p>
+    </article>
+    <article class="event-panel">
+      <div class="panel-title"><h3>Événement sélectionné</h3><span id="event-badge" class="pill">—</span></div>
+      <div id="event-time" class="event-time">—</div><p id="event-description">Sélectionne une session.</p>
+      <dl class="event-values"><div><dt>Température</dt><dd id="event-temp">—</dd></div><div><dt>Humidité</dt><dd id="event-hum">—</dd></div><div><dt>Distance frontale</dt><dd id="event-front">—</dd></div><div><dt>Échos valides</dt><dd id="event-echoes">—</dd></div></dl>
+      <p id="event-scan-note" class="subtle"></p>
+      <div id="event-alerts" class="alerts"></div>
+    </article>
+  </div>
+  <div class="chart-panel"><div class="panel-title"><h3>Températures enregistrées dans la session</h3><span>°C · heure de capture</span></div><canvas id="chart" width="1000" height="220" aria-label="Mesures ponctuelles de température au fil des horodatages"></canvas><p class="caption">Points mesurés uniquement, aucune interpolation. Le trait vertical représente l'événement sélectionné.</p></div>
+</section>
+<section class="panel comparison-section" aria-labelledby="compare-title">
+  <div class="panel-title section-title"><div><h2 id="compare-title">Comparer deux sessions</h2><p>Comparaison descriptive des échantillons présents, non une détection de changement.</p></div><span class="pill">Indicatif</span></div>
+  <div class="control-row compare-controls"><label class="growing">Session A<select id="session-a" disabled><option>Aucune session</option></select></label><label class="growing">Session B<select id="session-b" disabled><option>Aucune session</option></select></label></div>
+  <p id="compare-info" class="subtle">Deux sessions distinctes requises.</p>
+  <div class="layout compare-panels">
+    <article class="comparison-card a"><div class="panel-title"><h3>Session A</h3><span id="a-origin" class="pill">—</span></div><p id="a-period">—</p><canvas id="map-a" width="560" height="350" aria-label="Carte session A"></canvas></article>
+    <article class="comparison-card b"><div class="panel-title"><h3>Session B</h3><span id="b-origin" class="pill">—</span></div><p id="b-period">—</p><canvas id="map-b" width="560" height="350" aria-label="Carte session B"></canvas></article>
+  </div>
+  <div class="table-wrap"><table class="comparison-table"><thead><tr><th>Échantillons disponibles</th><th>Session A</th><th>Session B</th></tr></thead><tbody id="comparison-table"></tbody></table></div>
+  <p class="warning limit-note"><strong>Interprétation :</strong> sans encodeurs, les estimations de pose peuvent dériver. Les cartes utilisent des repères propres, sans alignement spatial. Un écart d'écho peut provenir du déplacement, de l'orientation, de la dérive ou des conditions de mesure ; ce n'est pas une preuve qu'un obstacle a changé. Un balayage absent n'est pas une mesure nulle.</p>
+</section>
+<div class="layout">
+  <article class="panel"><div class="panel-title"><h2>Alertes enregistrées</h2><span id="alert-count">—</span></div><div id="alerts" class="alerts"></div></article>
+  <article class="panel"><div class="panel-title"><h2>Historique reçu</h2><button id="export" class="secondary small">Exporter JSON</button></div><div class="table-wrap"><table><thead><tr><th>Capture PC</th><th>Session</th><th>Type</th><th>Temp.</th></tr></thead><tbody id="history"></tbody></table></div></article>
+</div>
+</main>
+<footer>TerraExplorer · Données privées · Consultation uniquement · Aucun pilotage Internet</footer>
+</body></html>

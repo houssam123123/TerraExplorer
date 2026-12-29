@@ -1,0 +1,12 @@
+{
+  "TableName": "TerraExplorerEvents",
+  "BillingMode": "PAY_PER_REQUEST",
+  "AttributeDefinitions": [
+    {"AttributeName": "robot_id", "AttributeType": "S"},
+    {"AttributeName": "event_id", "AttributeType": "S"}
+  ],
+  "KeySchema": [
+    {"AttributeName": "robot_id", "KeyType": "HASH"},
+    {"AttributeName": "event_id", "KeyType": "RANGE"}
+  ]
+}

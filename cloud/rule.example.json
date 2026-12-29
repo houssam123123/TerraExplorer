@@ -1,0 +1,15 @@
+{
+  "sql": "SELECT * FROM 'terraexplorer/rover-01/events' WHERE robot_id = 'rover-01' AND event.simulated = false",
+  "awsIotSqlVersion": "2016-03-23",
+  "ruleDisabled": true,
+  "actions": [
+    {
+      "dynamoDBv2": {
+        "putItem": {
+          "tableName": "TerraExplorerEvents"
+        },
+        "roleArn": "arn:aws:iam::ACCOUNT_ID:role/TerraExplorerIngestRole"
+      }
+    }
+  ]
+}
